@@ -5,7 +5,7 @@ import { useSearchParams } from "react-router-dom";
 import { useAuth } from "@clerk/react";
 import toast from "react-hot-toast";
 import api from "../configs/api";
-import { fetchWorspaces } from "../features/workspaceSlice";
+import { fetchWorkspaces } from "../features/workspaceSlice";
 
 const AddProjectMember = ({ isDialogOpen, setIsDialogOpen }) => {
   const dispatch = useDispatch();
@@ -41,7 +41,7 @@ const AddProjectMember = ({ isDialogOpen, setIsDialogOpen }) => {
         },
       );
       toast.success("Added to project successfully");
-      dispatch(fetchWorspaces({ getToken }));
+      dispatch(fetchWorkspaces({ getToken }));
     } catch (error) {
       toast.dismissAll();
       toast.error(error?.response?.data?.message || error.message);

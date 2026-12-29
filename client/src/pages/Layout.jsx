@@ -6,7 +6,7 @@ import { loadTheme } from "../features/themeSlice";
 import Sidebar from "../components/Sidebar";
 import Navbar from "../components/Navbar";
 import { useUser, SignIn, useAuth, CreateOrganization } from "@clerk/react";
-import { fetchWorspaces } from "../features/workspaceSlice";
+import { fetchWorkspaces } from "../features/workspaceSlice";
 
 const Layout = () => {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
@@ -25,7 +25,7 @@ const Layout = () => {
   useEffect(() => {
     if (isLoaded && user && !hasInitialized) {
       setHasInitialized(true);
-      dispatch(fetchWorspaces({ getToken }));
+      dispatch(fetchWorkspaces({ getToken }));
     }
   }, [isLoaded, user, hasInitialized, dispatch, getToken]);
 

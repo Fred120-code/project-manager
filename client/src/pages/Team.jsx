@@ -8,11 +8,11 @@ const Team = () => {
   const [searchTerm, setSearchTerm] = useState("");
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [users, setUsers] = useState([]);
-  const currentWorspace = useSelector(
+  const currentWorkspace = useSelector(
     (state) => state?.workspace?.currentWorkspace || null,
   );
 
-  const projects = currentWorspace?.projects || [];
+  const projects = currentWorkspace?.projects || [];
   const filteredUsers = users.filter(
     (user) =>
       user?.user?.name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -20,14 +20,14 @@ const Team = () => {
   );
 
   useEffect(() => {
-    setUsers(currentWorspace?.members || []);
+    setUsers(currentWorkspace?.members || []);
     setTasks(
-      currentWorspace?.projects?.reduce(
+      currentWorkspace?.projects?.reduce(
         (acc, project) => [...acc, ...project.tasks],
         [],
       ) || [],
     );
-  }, [currentWorspace]);
+  }, [currentWorkspace]);
   return (
     <div className="space-y-6 max-w-6xl mx-auto">
       {/* Header */}
