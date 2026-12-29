@@ -4,14 +4,18 @@ import App from "./App.jsx";
 import { BrowserRouter } from "react-router-dom";
 import { Provider } from "react-redux";
 import { store } from "./app/store.js";
-import { ClerkProvider } from "@clerk/react";
+import ClerkWithAppTheme from "./components/ClerkWithAppTheme.jsx";
+import { loadTheme } from "./features/themeSlice.js";
+
+// Apply the saved theme before the first render (landing and auth pages too)
+store.dispatch(loadTheme());
 
 createRoot(document.getElementById("root")).render(
   <BrowserRouter>
-    <ClerkProvider>
-      <Provider store={store}>
+    <Provider store={store}>
+      <ClerkWithAppTheme>
         <App />
-      </Provider>
-    </ClerkProvider>
+      </ClerkWithAppTheme>
+    </Provider>
   </BrowserRouter>,
 );
