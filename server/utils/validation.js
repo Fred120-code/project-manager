@@ -68,3 +68,16 @@ export const projectSchema = joi
     }),
   })
   .unknown(false);
+
+// Partial update of a task: every field is optional, at least one is required
+export const updateTaskSchema = joi
+  .object({
+    title: joi.string().trim().min(2).max(100),
+    description: joi.string().allow("").trim().max(500),
+    status: joi.string().valid("TODO", "IN_PROGRESS", "DONE"),
+    type: joi.string().valid("BUG", "FEATURE", "TASK", "IMPROVEMENT", "OTHER"),
+    priority: joi.string().valid("LOW", "MEDIUM", "HIGH"),
+    assigneeId: joi.string(),
+    due_date: joi.date().iso(),
+  })
+  .min(1);
