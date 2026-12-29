@@ -349,7 +349,7 @@ const sendTaskAssignmentEmail = inngest.createFunction(
             </div>
             
             <div class="footer">
-              <p>© 2026 Project Manager. Tous droits réservés.</p>
+              <p>© ${new Date().getFullYear()} Cadence. Tous droits réservés.</p>
             </div>
           </div>
         </body>
@@ -534,7 +534,7 @@ const sendTaskAssignmentEmail = inngest.createFunction(
                     </div>
                     
                     <div class="footer">
-                      <p>© 2026 Project Manager. Tous droits réservés.</p>
+                      <p>© ${new Date().getFullYear()} Cadence. Tous droits réservés.</p>
                     </div>
                   </div>
                 </body>

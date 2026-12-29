@@ -13,7 +13,7 @@ import {
 import BrandLogo from "../components/BrandLogo";
 import ThemeToggle from "../components/ThemeToggle";
 import ProductDemo from "../components/ProductDemo";
-import { APP_NAME } from "../configs/brand";
+import { APP_NAME, APP_TAGLINE } from "../configs/brand";
 
 const highlights = [
   "Gratuit pour démarrer",
@@ -253,7 +253,10 @@ const Landing = () => {
 
       <footer className="border-t border-zinc-200 dark:border-zinc-800 px-4 py-8">
         <div className="mx-auto flex max-w-6xl flex-col sm:flex-row items-center justify-between gap-4 text-sm text-zinc-500">
-          <BrandLogo />
+          <div className="flex flex-col items-center sm:items-start gap-1.5">
+            <BrandLogo />
+            <p>{APP_TAGLINE}</p>
+          </div>
           <p>
             © {new Date().getFullYear()} {APP_NAME}
           </p>
