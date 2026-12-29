@@ -88,13 +88,13 @@ export const addMember = async (req, res) => {
       )
     ) {
       return res
-        .status(401)
+        .status(403)
         .json({ message: "You do not have admin privileges" });
     }
 
     //Check if user is already a member
     const existingMember = workspace.members.find(
-      (member) => member.userId === userId,
+      (member) => member.userId === user.id,
     );
     if (existingMember) {
       return res.status(400).json({ message: "User is already a member" });
