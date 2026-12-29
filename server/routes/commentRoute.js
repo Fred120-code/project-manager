@@ -2,7 +2,7 @@ import express from "express"
 import {
     addComment,
     getTaskComments
-} from "../contollers/commentController.js"
+} from "../controllers/commentController.js"
 
 const commentRouter = express.Router()
 

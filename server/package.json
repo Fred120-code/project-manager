@@ -6,9 +6,8 @@
   "type": "module",
   "scripts": {
     "postinstall": "prisma generate",
-    "start": "prisma generate && node index.js",
-    "server": "nodemon --exec tsx index.js",
-    "build": "tsc"
+    "start": "prisma generate && tsx index.js",
+    "server": "nodemon --exec tsx index.js"
   },
   "keywords": [],
   "author": "",
@@ -24,12 +23,12 @@
     "helmet": "^8.1.0",
     "inngest": "^4.0.1",
     "joi": "^18.2.1",
-    "nodemailer": "^8.0.5"
+    "nodemailer": "^8.0.5",
+    "tsx": "^4.23.18"
   },
   "devDependencies": {
     "nodemon": "^3.1.14",
     "prisma": "^7.5.0",
-    "tsx": "^4.16.2",
     "typescript": "^5.3.3"
   }
 }

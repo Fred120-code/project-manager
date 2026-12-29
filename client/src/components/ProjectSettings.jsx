@@ -6,7 +6,7 @@ import { useDispatch } from "react-redux";
 import { useAuth } from "@clerk/react";
 import toast from "react-hot-toast";
 import api from "../configs/api";
-import { fetchWorspaces } from "../features/workspaceSlice";
+import { fetchWorkspaces } from "../features/workspaceSlice";
 
 const ProjectSettings = ({ project }) => {
   const dispatch = useDispatch();
@@ -38,7 +38,7 @@ const ProjectSettings = ({ project }) => {
         },
       });
       setIsDialogOpen(false);
-      dispatch(fetchWorspaces({ getToken }));
+      dispatch(fetchWorkspaces({ getToken }));
       toast.dismissAll();
       toast.success(data.message);
     } catch (error) {

@@ -10,7 +10,7 @@ import { protect } from "./middlewares/authMiddleware.js";
 import workspaceRouter from "./routes/workspaceRoute.js";
 import projectRouter from "./routes/projectRoute.js";
 import taskRouter from "./routes/taskRoute.js";
-import commentRouter from "./routes/comentRoute.js";
+import commentRouter from "./routes/commentRoute.js";
 
 const app = express();
 
@@ -78,4 +78,3 @@ app.get("/", (req, res) => {
 });
 
 export default app;
-("mern project manager");
