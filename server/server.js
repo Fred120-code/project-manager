@@ -14,6 +14,10 @@ import commentRouter from "./routes/commentRoute.js";
 
 const app = express();
 
+// Behind Vercel's proxy: trust the first hop so req.ip (used by the rate
+// limiters) is the client's IP, not the proxy's shared one
+app.set("trust proxy", 1);
+
 // Helper function to create user-based limiters
 const createUserLimiter = (windowMs, max, message) => {
   return rateLimit({

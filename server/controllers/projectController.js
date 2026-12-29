@@ -134,7 +134,6 @@ export const updateProject = async (req, res) => {
     const { userId } = await req.auth();
     const {
       id,
-      workspaceId,
       description,
       name,
       status,
@@ -144,43 +143,34 @@ export const updateProject = async (req, res) => {
       priority,
     } = req.body;
 
-    //check if user has admin role for workspace
-    const workspace = await prisma.workspace.findUnique({
-      where: {
-        id: workspaceId,
-      },
+    if (!id) {
+      return res.status(400).json({ message: "Project id is required" });
+    }
+
+    // Load the project with its own workspace: permissions are checked on the
+    // workspace the project belongs to, never on a workspaceId sent by the client
+    const existingProject = await prisma.project.findUnique({
+      where: { id },
       include: {
-        members: {
-          include: {
-            user: true,
-          },
+        workspace: {
+          include: { members: true },
         },
       },
     });
 
-    if (!workspace) {
-      return res.status(404).json({ message: "Workspace not found" });
+    if (!existingProject) {
+      return res.status(404).json({ message: "Project not found" });
     }
 
-    if (
-      !workspace.members.some(
-        (member) => member.userId === userId && member.role === "ADMIN",
-      )
-    ) {
-      const project = await prisma.project.findUnique({
-        where: { id },
-      });
+    const isWorkspaceAdmin = existingProject.workspace.members.some(
+      (member) => member.userId === userId && member.role === "ADMIN",
+    );
+    const isTeamLead = existingProject.team_lead === userId;
 
-      if (!project) {
-        return res.status(404).json({
-          message: "Project not found",
-        });
-      } else if (project.team_lead !== userId) {
-        return res.status(403).json({
-          message:
-            "You don't have permission to update projects in this workspace ",
-        });
-      }
+    if (!isWorkspaceAdmin && !isTeamLead) {
+      return res.status(403).json({
+        message: "You don't have permission to update this project",
+      });
     }
 
     const project = await prisma.project.update({
