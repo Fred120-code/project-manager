@@ -3,7 +3,7 @@ import {
   createProject,
   updateProject,
   addMember,
-} from "../contollers/projectController.js";
+} from "../controllers/projectController.js";
 
 const projectRouter = express.Router();
 
