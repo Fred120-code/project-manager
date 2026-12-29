@@ -1,6 +1,6 @@
 import { prisma } from "../configs/db.js";
 import { inngest } from "../inngest/index.js";
-import { taskSchema } from "../utils/validation.js";
+import { taskSchema, updateTaskSchema } from "../utils/validation.js";
 
 //create task
 export const createTask = async (req, res) => {
@@ -100,35 +100,48 @@ export const createTask = async (req, res) => {
 //Update task
 export const updateTask = async (req, res) => {
   try {
-    const task = await prisma.task.findUnique({
-      where: { id: req.params.id },
-    });
-
-    if (!task) {
-      return res.status(404).json({ message: "Task not found" });
-    }
     const { userId } = await req.auth();
 
-    // Check if user has admin role for project
-    const project = await prisma.project.findUnique({
-      where: {
-        id: task.projectId,
-      },
+    const { error, value } = updateTaskSchema.validate(req.body, {
+      stripUnknown: true,
+    });
+
+    if (error) {
+      return res.status(400).json({
+        success: false,
+        message: error.details[0].message,
+      });
+    }
+
+    const task = await prisma.task.findUnique({
+      where: { id: req.params.id },
       include: {
-        members: {
+        project: {
           include: {
-            user: true,
+            workspace: { include: { members: true } },
           },
         },
       },
     });
 
-    if (!project) {
-      return res.status(404).json({ message: "Project not found" });
-    } else if (project.team_lead !== userId) {
+    if (!task) {
+      return res.status(404).json({ message: "Task not found" });
+    }
+
+    const { project } = task;
+    const isWorkspaceAdmin = project.workspace.members.some(
+      (member) => member.userId === userId && member.role === "ADMIN",
+    );
+    const isTeamLead = project.team_lead === userId;
+    const isAssignee = task.assigneeId === userId;
+    const onlyStatus = Object.keys(value).every((key) => key === "status");
+
+    // Admins and the team lead can edit everything; the assignee can only move
+    // their own task between statuses
+    if (!isWorkspaceAdmin && !isTeamLead && !(isAssignee && onlyStatus)) {
       return res
         .status(403)
-        .json({ message: "You don't have admin privileges for this project" });
+        .json({ message: "You don't have permission to update this task" });
     }
 
     const updatedTask = await prisma.task.update({
