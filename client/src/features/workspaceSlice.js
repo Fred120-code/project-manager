@@ -1,8 +1,8 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
 import api from "../configs/api.js";
 
-export const fetchWorspaces = createAsyncThunk(
-  "workspace/fetchWorspaces",
+export const fetchWorkspaces = createAsyncThunk(
+  "workspace/fetchWorkspaces",
   async ({ getToken }) => {
     try {
       const token = await getToken();
@@ -140,21 +140,15 @@ const workspaceSlice = createSlice({
         },
       );
 
-      // find workspace and project by id and delete task from it
+      // payload is an array of task ids: remove them from every project of the current workspace
       state.workspaces = state.workspaces.map((w) =>
         w.id === state.currentWorkspace.id
           ? {
               ...w,
-              projects: w.projects.map((p) =>
-                p.id === action.payload.projectId
-                  ? {
-                      ...p,
-                      tasks: p.tasks.filter(
-                        (t) => !action.payload.includes(t.id),
-                      ),
-                    }
-                  : p,
-              ),
+              projects: w.projects.map((p) => ({
+                ...p,
+                tasks: p.tasks.filter((t) => !action.payload.includes(t.id)),
+              })),
             }
           : w,
       );
@@ -162,11 +156,11 @@ const workspaceSlice = createSlice({
   },
 
   extraReducers: (builder) => {
-    builder.addCase(fetchWorspaces.pending, (state) => {
+    builder.addCase(fetchWorkspaces.pending, (state) => {
       state.loading = true;
     });
 
-    builder.addCase(fetchWorspaces.fulfilled, (state, action) => {
+    builder.addCase(fetchWorkspaces.fulfilled, (state, action) => {
       state.loading = false;
       state.workspaces = action.payload;
       if (action.payload.length > 0) {
@@ -187,7 +181,7 @@ const workspaceSlice = createSlice({
       }
     });
     
-    builder.addCase(fetchWorspaces.rejected, (state) => {
+    builder.addCase(fetchWorkspaces.rejected, (state) => {
       state.loading = false;
     });
   },
