@@ -140,21 +140,15 @@ const workspaceSlice = createSlice({
         },
       );
 
-      // find workspace and project by id and delete task from it
+      // payload is an array of task ids: remove them from every project of the current workspace
       state.workspaces = state.workspaces.map((w) =>
         w.id === state.currentWorkspace.id
           ? {
               ...w,
-              projects: w.projects.map((p) =>
-                p.id === action.payload.projectId
-                  ? {
-                      ...p,
-                      tasks: p.tasks.filter(
-                        (t) => !action.payload.includes(t.id),
-                      ),
-                    }
-                  : p,
-              ),
+              projects: w.projects.map((p) => ({
+                ...p,
+                tasks: p.tasks.filter((t) => !action.payload.includes(t.id)),
+              })),
             }
           : w,
       );
