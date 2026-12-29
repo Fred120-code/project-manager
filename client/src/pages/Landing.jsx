@@ -5,18 +5,14 @@ import {
   BuildingIcon,
   CalendarDaysIcon,
   CheckIcon,
-  CircleCheckIcon,
-  CircleDotIcon,
-  CircleIcon,
   FolderKanbanIcon,
-  LayoutDashboardIcon,
   ListTodoIcon,
   MessageSquareTextIcon,
   SparklesIcon,
-  UsersIcon,
 } from "lucide-react";
 import BrandLogo from "../components/BrandLogo";
 import ThemeToggle from "../components/ThemeToggle";
+import ProductDemo from "../components/ProductDemo";
 import { APP_NAME } from "../configs/brand";
 
 const highlights = [
@@ -73,190 +69,15 @@ const steps = [
   },
 ];
 
-// Product preview drawn with plain elements, styled like the real dashboard
-const previewTasks = [
-  {
-    title: "Maquette de la page d'accueil",
-    type: "FEATURE",
-    status: "DONE",
-    who: "AS",
-  },
-  {
-    title: "Corriger l'envoi des rappels",
-    type: "BUG",
-    status: "IN_PROGRESS",
-    who: "JW",
-  },
-  {
-    title: "Préparer la démo client",
-    type: "TASK",
-    status: "IN_PROGRESS",
-    who: "OW",
-  },
-  {
-    title: "Optimiser le chargement",
-    type: "IMPROVEMENT",
-    status: "TODO",
-    who: "AS",
-  },
-];
-
-const statusStyle = {
-  DONE: {
-    label: "Terminée",
-    icon: CircleCheckIcon,
-    className: "text-emerald-600 dark:text-emerald-400 bg-emerald-500/10",
-  },
-  IN_PROGRESS: {
-    label: "En cours",
-    icon: CircleDotIcon,
-    className: "text-amber-600 dark:text-amber-400 bg-amber-500/10",
-  },
-  TODO: {
-    label: "À faire",
-    icon: CircleIcon,
-    className: "text-zinc-500 dark:text-zinc-400 bg-zinc-500/10",
-  },
-};
-
-const typeStyle = {
-  FEATURE: "text-blue-600 dark:text-blue-400 bg-blue-500/10",
-  BUG: "text-red-600 dark:text-red-400 bg-red-500/10",
-  TASK: "text-zinc-600 dark:text-zinc-300 bg-zinc-500/10",
-  IMPROVEMENT: "text-violet-600 dark:text-violet-400 bg-violet-500/10",
-};
-
+// Animated replica of the app, on a colour glow
 const ProductPreview = () => (
   <div className="relative mx-auto mt-16 max-w-5xl px-4">
-    {/* colour glow behind the window */}
     <div className="pointer-events-none absolute -inset-x-10 -top-10 bottom-0 -z-10 blur-3xl opacity-60 dark:opacity-50">
       <div className="absolute left-[8%] top-1/4 size-72 rounded-full bg-blue-500/40" />
       <div className="absolute left-1/3 top-0 size-80 rounded-full bg-fuchsia-500/30" />
       <div className="absolute right-[8%] top-1/4 size-72 rounded-full bg-amber-400/30" />
     </div>
-
-    <div className="overflow-hidden rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 shadow-2xl shadow-zinc-900/10 dark:shadow-black/40">
-      {/* window bar */}
-      <div className="flex items-center gap-2 border-b border-zinc-200 dark:border-zinc-800 px-4 py-3">
-        <span className="size-3 rounded-full bg-red-400" />
-        <span className="size-3 rounded-full bg-yellow-400" />
-        <span className="size-3 rounded-full bg-green-400" />
-        <span className="mx-auto rounded-md border border-zinc-200 dark:border-zinc-800 px-3 py-0.5 text-xs text-zinc-500">
-          Dashboard
-        </span>
-      </div>
-
-      <div className="flex text-left">
-        {/* sidebar */}
-        <div className="hidden sm:flex w-52 flex-col gap-1 border-r border-zinc-200 dark:border-zinc-800 p-3">
-          <div className="mb-3 flex items-center gap-2 rounded-md p-2">
-            <span className="size-6 rounded-md bg-gradient-to-br from-blue-500 to-fuchsia-500" />
-            <span className="text-sm font-medium text-zinc-800 dark:text-zinc-100">
-              Équipe Produit
-            </span>
-          </div>
-          {[
-            { icon: LayoutDashboardIcon, label: "Dashboard", active: true },
-            { icon: FolderKanbanIcon, label: "Projects" },
-            { icon: UsersIcon, label: "Team" },
-          ].map((item) => (
-            <div
-              key={item.label}
-              className={`flex items-center gap-2.5 rounded px-3 py-2 text-sm ${item.active ? "bg-zinc-100 dark:bg-zinc-800 text-zinc-900 dark:text-white" : "text-zinc-500"}`}
-            >
-              <item.icon className="size-4" />
-              {item.label}
-            </div>
-          ))}
-          <p className="mt-4 px-3 text-[11px] font-medium uppercase tracking-wider text-zinc-400">
-            Projets
-          </p>
-          {["Refonte du site", "App mobile", "Campagne Q1"].map((p, i) => (
-            <div
-              key={p}
-              className="flex items-center gap-2 px-3 py-1.5 text-sm text-zinc-600 dark:text-zinc-400"
-            >
-              <span
-                className={`size-2 rounded-full ${["bg-blue-500", "bg-emerald-500", "bg-amber-500"][i]}`}
-              />
-              {p}
-            </div>
-          ))}
-        </div>
-
-        {/* content */}
-        <div className="flex-1 p-4 sm:p-6">
-          <p className="text-lg font-semibold text-zinc-900 dark:text-white">
-            Bonjour, Alex 👋
-          </p>
-          <p className="text-sm text-zinc-500">
-            Voici l'avancement de vos projets aujourd'hui.
-          </p>
-
-          <div className="mt-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
-            {[
-              ["Projets", "12", "text-blue-500"],
-              ["Terminés", "5", "text-emerald-500"],
-              ["Mes tâches", "8", "text-violet-500"],
-              ["En retard", "1", "text-amber-500"],
-            ].map(([label, value, color]) => (
-              <div
-                key={label}
-                className="rounded-lg border border-zinc-200 dark:border-zinc-800 p-3"
-              >
-                <p className="text-xs text-zinc-500">{label}</p>
-                <p className={`mt-1 text-2xl font-semibold ${color}`}>
-                  {value}
-                </p>
-              </div>
-            ))}
-          </div>
-
-          <div className="mt-5 rounded-lg border border-zinc-200 dark:border-zinc-800">
-            <div className="flex items-center justify-between border-b border-zinc-200 dark:border-zinc-800 px-4 py-2.5">
-              <p className="text-sm font-medium text-zinc-800 dark:text-zinc-100">
-                Refonte du site
-              </p>
-              <div className="flex items-center gap-2">
-                <div className="h-1.5 w-24 overflow-hidden rounded-full bg-zinc-200 dark:bg-zinc-800">
-                  <div className="h-full w-2/3 rounded-full bg-blue-500" />
-                </div>
-                <span className="text-xs text-zinc-500">66 %</span>
-              </div>
-            </div>
-            {previewTasks.map((task) => {
-              const status = statusStyle[task.status];
-              return (
-                <div
-                  key={task.title}
-                  className="flex items-center gap-3 border-b last:border-0 border-zinc-100 dark:border-zinc-800/70 px-4 py-2.5"
-                >
-                  <status.icon
-                    className={`size-4 shrink-0 ${status.className.split(" ").slice(0, 2).join(" ")}`}
-                  />
-                  <span className="flex-1 truncate text-sm text-zinc-700 dark:text-zinc-300">
-                    {task.title}
-                  </span>
-                  <span
-                    className={`hidden md:inline rounded px-1.5 py-0.5 text-[11px] font-medium ${typeStyle[task.type]}`}
-                  >
-                    {task.type}
-                  </span>
-                  <span
-                    className={`rounded-full px-2 py-0.5 text-[11px] font-medium ${status.className}`}
-                  >
-                    {status.label}
-                  </span>
-                  <span className="grid size-6 place-items-center rounded-full bg-zinc-200 dark:bg-zinc-700 text-[10px] font-semibold text-zinc-700 dark:text-zinc-200">
-                    {task.who}
-                  </span>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      </div>
-    </div>
+    <ProductDemo />
   </div>
 );
 
