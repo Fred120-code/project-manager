@@ -1,12 +1,18 @@
 import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { Outlet } from "react-router-dom";
+import { Navigate, Outlet, useLocation } from "react-router-dom";
 import { Loader2Icon } from "lucide-react";
-import { loadTheme } from "../features/themeSlice";
 import Sidebar from "../components/Sidebar";
 import Navbar from "../components/Navbar";
-import { useUser, SignIn, useAuth, CreateOrganization } from "@clerk/react";
+import { useUser, useAuth } from "@clerk/react";
 import { fetchWorkspaces } from "../features/workspaceSlice";
+import Landing from "./Landing";
+
+const FullPageLoader = () => (
+  <div className="flex items-center justify-center h-screen bg-white dark:bg-zinc-950">
+    <Loader2Icon className="size-7 text-blue-500 animate-spin" />
+  </div>
+);
 
 const Layout = () => {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
@@ -15,11 +21,7 @@ const Layout = () => {
   const dispatch = useDispatch();
   const { user, isLoaded } = useUser();
   const { getToken } = useAuth();
-
-  //Initial load of theme
-  useEffect(() => {
-    dispatch(loadTheme());
-  }, [dispatch]);
+  const { pathname } = useLocation();
 
   //Initial laod of workspaces - only once when user is ready
   useEffect(() => {
@@ -29,27 +31,19 @@ const Layout = () => {
     }
   }, [isLoaded, user, hasInitialized, dispatch, getToken]);
 
+  // Wait for Clerk before choosing between the landing page and the app
+  if (!isLoaded) return <FullPageLoader />;
+
+  // Signed out: the home page is the landing page, other app pages need a sign-in
   if (!user) {
-    return (
-      <div className="flex justify-center items-center h-screen bg-white dark:bg-zinc-950">
-        <SignIn />
-      </div>
-    );
+    return pathname === "/" ? <Landing /> : <Navigate to="/sign-in" replace />;
   }
 
-  if (loading)
-    return (
-      <div className="flex items-center justify-center h-screen bg-white dark:bg-zinc-950">
-        <Loader2Icon className="size-7 text-blue-500 animate-spin" />
-      </div>
-    );
+  if (loading || !hasInitialized) return <FullPageLoader />;
 
-  if (user && workspaces.length === 0) {
-    return (
-      <div className="min-h-screen flex justify-center items-center">
-        <CreateOrganization />
-      </div>
-    );
+  // Signed in without any workspace yet: run the onboarding
+  if (workspaces.length === 0) {
+    return <Navigate to="/onboarding" replace />;
   }
 
   return (
