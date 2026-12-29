@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 vi.mock("../configs/db.js", () => ({
   prisma: {
     project: { findUnique: vi.fn(), update: vi.fn() },
+    task: { findUnique: vi.fn(), update: vi.fn() },
     user: { findUnique: vi.fn() },
     workspace: { findUnique: vi.fn() },
     workspaceMember: { create: vi.fn() },
@@ -12,10 +13,12 @@ vi.mock("../configs/db.js", () => ({
 const { prisma } = await import("../configs/db.js");
 const { updateProject } = await import("./projectController.js");
 const { addMember } = await import("./workspaceController.js");
+const { updateTask } = await import("./taskController.js");
 
-const makeReq = (userId, body) => ({
+const makeReq = (userId, body, params = {}) => ({
   auth: async () => ({ userId }),
   body,
+  params,
 });
 
 const makeRes = () => {
@@ -143,5 +146,77 @@ describe("workspace addMember", () => {
 
     expect(res.status).toHaveBeenCalledWith(403);
     expect(prisma.workspaceMember.create).not.toHaveBeenCalled();
+  });
+});
+
+describe("updateTask", () => {
+  const task = {
+    id: "t1",
+    assigneeId: "assignee",
+    project: {
+      id: "p1",
+      team_lead: "lead",
+      workspace: {
+        members: [
+          { userId: "admin", role: "ADMIN" },
+          { userId: "lead", role: "MEMBER" },
+          { userId: "assignee", role: "MEMBER" },
+          { userId: "other", role: "MEMBER" },
+        ],
+      },
+    },
+  };
+
+  const run = async (userId, body) => {
+    prisma.task.findUnique.mockResolvedValue(task);
+    prisma.task.update.mockResolvedValue({ id: "t1", ...body });
+    const res = makeRes();
+    await updateTask(makeReq(userId, body, { id: "t1" }), res);
+    return res;
+  };
+
+  it.each(["admin", "lead", "assignee"])(
+    "lets %s change the status",
+    async (userId) => {
+      const res = await run(userId, { status: "DONE" });
+      expect(prisma.task.update).toHaveBeenCalledWith({
+        where: { id: "t1" },
+        data: { status: "DONE" },
+      });
+      expect(res.status).toHaveBeenCalledWith(200);
+    },
+  );
+
+  it("refuses the status change for a member who is not assigned", async () => {
+    const res = await run("other", { status: "DONE" });
+    expect(res.status).toHaveBeenCalledWith(403);
+    expect(prisma.task.update).not.toHaveBeenCalled();
+  });
+
+  it("lets the assignee change only the status", async () => {
+    const res = await run("assignee", { status: "DONE", title: "Renamed" });
+    expect(res.status).toHaveBeenCalledWith(403);
+    expect(prisma.task.update).not.toHaveBeenCalled();
+  });
+
+  it("rejects an invalid status with 400", async () => {
+    const res = await run("lead", { status: "FINISHED" });
+    expect(res.status).toHaveBeenCalledWith(400);
+    expect(prisma.task.findUnique).not.toHaveBeenCalled();
+  });
+
+  it("drops fields that cannot be edited, like projectId", async () => {
+    await run("lead", { status: "DONE", projectId: "other-project" });
+    expect(prisma.task.update).toHaveBeenCalledWith({
+      where: { id: "t1" },
+      data: { status: "DONE" },
+    });
+  });
+
+  it("returns 404 when the task does not exist", async () => {
+    prisma.task.findUnique.mockResolvedValue(null);
+    const res = makeRes();
+    await updateTask(makeReq("lead", { status: "DONE" }, { id: "nope" }), res);
+    expect(res.status).toHaveBeenCalledWith(404);
   });
 });
