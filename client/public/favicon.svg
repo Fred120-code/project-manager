@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80" width="80" height="80">
+  <title>Cadence</title>
+  <rect width="80" height="80" rx="18" fill="#4f5ff0"/>
+  <path d="M56.3 23.7 A22 22 0 1 0 56.3 56.3" fill="none" stroke="#ffffff" stroke-width="8" stroke-linecap="round"/>
+  <circle cx="62" cy="40" r="5" fill="#fbbf24"/>
+</svg>
