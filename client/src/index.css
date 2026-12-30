@@ -1,6 +1,5 @@
 @import url("https://fonts.googleapis.com/css2?family=Outfit:wght@100..900&display=swap");
-/* Clerk styles sit below Tailwind utilities (see configs/clerk.js) */
-@layer theme, base, clerk, components, utilities;
+/* CSS layer order (with Clerk's "clerk" layer) is declared in index.html */
 @import "tailwindcss";
 
 * {

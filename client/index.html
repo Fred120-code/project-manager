@@ -2,6 +2,15 @@
 <html lang="fr">
   <head>
     <meta charset="UTF-8" />
+    <!--
+      CSS layer order, declared before any stylesheet: Clerk's styles
+      (cssLayerName "clerk", see src/configs/clerk.js) sit above Tailwind's
+      reset (base) and below its utilities. Kept here because the CSS
+      minifier rewrites this statement when it lives in index.css.
+    -->
+    <style>
+      @layer theme, base, clerk, components, utilities;
+    </style>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="icon" href="/favicon.ico" sizes="any" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
