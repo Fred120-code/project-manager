@@ -1,6 +1,9 @@
 import { prisma } from "../configs/db.js";
 import { addWorkspaceMemberSchema, validateBody } from "../utils/validation.js";
 
+// User fields the client displays
+const userSummary = { id: true, name: true, email: true, image: true };
+
 //Get all workspace for user
 export const getUserWorkspace = async (req, res) => {
   try {
@@ -21,24 +24,21 @@ export const getUserWorkspace = async (req, res) => {
       },
       include: {
         members: {
-          include: { user: true },
+          include: { user: { select: userSummary } },
         },
         projects: {
           include: {
+            // Comments are not included: the task page loads them with
+            // GET /api/comments/:taskId
             tasks: {
-              include: {
-                assignee: true,
-                comments: {
-                  include: { user: true },
-                },
-              },
+              include: { assignee: { select: userSummary } },
             },
             members: {
-              include: { user: true },
+              include: { user: { select: userSummary } },
             },
           },
         },
-        owner: true,
+        owner: { select: userSummary },
       },
     });
 
