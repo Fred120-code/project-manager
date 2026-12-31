@@ -1,10 +1,13 @@
 import { prisma } from "../configs/db.js";
+import { commentSchema, validateBody } from "../utils/validation.js";
 
 //Add comment
 export const addComment = async (req, res) => {
   try {
     const { userId } = await req.auth();
-    const { content, taskId } = req.body;
+    const value = validateBody(commentSchema, req, res);
+    if (!value) return;
+    const { content, taskId } = value;
 
     //check if user is projectMember
     const task = await prisma.task.findUnique({

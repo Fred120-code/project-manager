@@ -1,4 +1,5 @@
 import { prisma } from "../configs/db.js";
+import { addWorkspaceMemberSchema, validateBody } from "../utils/validation.js";
 
 //Get all workspace for user
 export const getUserWorkspace = async (req, res) => {
@@ -52,7 +53,9 @@ export const getUserWorkspace = async (req, res) => {
 export const addMember = async (req, res) => {
   try {
     const { userId } = await req.auth();
-    const { email, role, workspaceId, message } = req.body;
+    const body = validateBody(addWorkspaceMemberSchema, req, res);
+    if (!body) return;
+    const { email, role, workspaceId, message } = body;
 
     //Check if user exists
     const user = await prisma.user.findUnique({
@@ -61,14 +64,6 @@ export const addMember = async (req, res) => {
 
     if (!user) {
       return res.status(404).json({ message: "User not found" });
-    }
-
-    if (!workspaceId || !role) {
-      return res.status(400).json({ message: "Missing required parameters" });
-    }
-
-    if (!["ADMIN", "MEMBER"].includes(role)) {
-      return res.status(400).json({ message: "Invalid role" });
     }
 
     //fetch workspace
