@@ -1,4 +1,8 @@
 import { prisma } from "../configs/db.js";
+import { addWorkspaceMemberSchema, validateBody } from "../utils/validation.js";
+
+// User fields the client displays
+const userSummary = { id: true, name: true, email: true, image: true };
 
 //Get all workspace for user
 export const getUserWorkspace = async (req, res) => {
@@ -20,24 +24,21 @@ export const getUserWorkspace = async (req, res) => {
       },
       include: {
         members: {
-          include: { user: true },
+          include: { user: { select: userSummary } },
         },
         projects: {
           include: {
+            // Comments are not included: the task page loads them with
+            // GET /api/comments/:taskId
             tasks: {
-              include: {
-                assignee: true,
-                comments: {
-                  include: { user: true },
-                },
-              },
+              include: { assignee: { select: userSummary } },
             },
             members: {
-              include: { user: true },
+              include: { user: { select: userSummary } },
             },
           },
         },
-        owner: true,
+        owner: { select: userSummary },
       },
     });
 
@@ -52,7 +53,9 @@ export const getUserWorkspace = async (req, res) => {
 export const addMember = async (req, res) => {
   try {
     const { userId } = await req.auth();
-    const { email, role, workspaceId, message } = req.body;
+    const body = validateBody(addWorkspaceMemberSchema, req, res);
+    if (!body) return;
+    const { email, role, workspaceId, message } = body;
 
     //Check if user exists
     const user = await prisma.user.findUnique({
@@ -61,14 +64,6 @@ export const addMember = async (req, res) => {
 
     if (!user) {
       return res.status(404).json({ message: "User not found" });
-    }
-
-    if (!workspaceId || !role) {
-      return res.status(400).json({ message: "Missing required parameters" });
-    }
-
-    if (!["ADMIN", "MEMBER"].includes(role)) {
-      return res.status(400).json({ message: "Invalid role" });
     }
 
     //fetch workspace

@@ -81,3 +81,45 @@ export const updateTaskSchema = joi
     due_date: joi.date().iso(),
   })
   .min(1);
+
+// Project update: the client sends the whole project object, so only the
+// editable fields are kept (stripUnknown) and the rest is ignored
+export const updateProjectSchema = joi.object({
+  id: joi.string().required(),
+  name: joi.string().trim().min(2).max(100),
+  description: joi.string().allow("", null).trim().max(500),
+  status: joi
+    .string()
+    .valid("ACTIVE", "PLANNING", "COMPLETED", "ON_HOLD", "CANCELLED"),
+  priority: joi.string().valid("LOW", "MEDIUM", "HIGH"),
+  start_date: joi.date().allow(null),
+  end_date: joi.date().allow(null),
+  progress: joi.number().integer().min(0).max(100),
+});
+
+export const commentSchema = joi.object({
+  taskId: joi.string().required(),
+  content: joi.string().trim().min(1).max(2000).required(),
+});
+
+export const addProjectMemberSchema = joi.object({
+  email: joi.string().trim().lowercase().email().required(),
+});
+
+export const addWorkspaceMemberSchema = joi.object({
+  email: joi.string().trim().lowercase().email().required(),
+  role: joi.string().valid("ADMIN", "MEMBER").required(),
+  workspaceId: joi.string().required(),
+  message: joi.string().allow("").max(500).default(""),
+});
+
+// Validates req.body against a schema; on success returns the cleaned value,
+// on failure sends a 400 and returns null
+export const validateBody = (schema, req, res) => {
+  const { error, value } = schema.validate(req.body, { stripUnknown: true });
+  if (error) {
+    res.status(400).json({ success: false, message: error.details[0].message });
+    return null;
+  }
+  return value;
+};
