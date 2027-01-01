@@ -8,7 +8,10 @@
     "postinstall": "prisma generate",
     "start": "prisma generate && tsx index.js",
     "server": "nodemon --exec tsx index.js",
-    "test": "vitest run"
+    "test": "vitest run",
+    "db:migrate": "prisma migrate dev",
+    "db:deploy": "prisma migrate deploy",
+    "db:status": "prisma migrate status"
   },
   "keywords": [],
   "author": "",

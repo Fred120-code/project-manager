@@ -1,5 +1,10 @@
 import { prisma } from "../configs/db.js";
-import { projectSchema } from "../utils/validation.js";
+import {
+  addProjectMemberSchema,
+  projectSchema,
+  updateProjectSchema,
+  validateBody,
+} from "../utils/validation.js";
 
 //Created project
 export const createProject = async (req, res) => {
@@ -132,20 +137,10 @@ export const createProject = async (req, res) => {
 export const updateProject = async (req, res) => {
   try {
     const { userId } = await req.auth();
-    const {
-      id,
-      description,
-      name,
-      status,
-      start_date,
-      end_date,
-      progress,
-      priority,
-    } = req.body;
-
-    if (!id) {
-      return res.status(400).json({ message: "Project id is required" });
-    }
+    const value = validateBody(updateProjectSchema, req, res);
+    if (!value) return;
+    // Only the fields that were sent are updated
+    const { id, ...changes } = value;
 
     // Load the project with its own workspace: permissions are checked on the
     // workspace the project belongs to, never on a workspaceId sent by the client
@@ -177,15 +172,7 @@ export const updateProject = async (req, res) => {
       where: {
         id,
       },
-      data: {
-        description,
-        name,
-        status,
-        start_date: start_date ? new Date(start_date) : null,
-        end_date: end_date ? new Date(end_date) : null,
-        progress,
-        priority,
-      },
+      data: changes,
     });
 
     res.json({ project, message: "Project updated successfully" });
@@ -200,7 +187,9 @@ export const addMember = async (req, res) => {
   try {
     const { userId } = await req.auth();
     const { projectId } = req.params;
-    const { email } = req.body;
+    const body = validateBody(addProjectMemberSchema, req, res);
+    if (!body) return;
+    const { email } = body;
 
     //check if user is project lead
     const project = await prisma.project.findUnique({
@@ -213,6 +202,7 @@ export const addMember = async (req, res) => {
             user: true,
           },
         },
+        workspace: { include: { members: true } },
       },
     });
 
@@ -244,6 +234,13 @@ export const addMember = async (req, res) => {
     if (!user) {
       return res.status(400).json({
         message: "User not found",
+      });
+    }
+
+    // Only members of the project's workspace can join the project
+    if (!project.workspace.members.some((member) => member.userId === user.id)) {
+      return res.status(400).json({
+        message: "User is not a member of this workspace",
       });
     }
 

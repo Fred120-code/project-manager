@@ -64,7 +64,7 @@ describe("updateProject", () => {
     prisma.project.findUnique.mockResolvedValue(project);
     const res = makeRes();
 
-    await updateProject(makeReq("member", { id: "p1", name: "x" }), res);
+    await updateProject(makeReq("member", { id: "p1", name: "New name" }), res);
 
     expect(res.status).toHaveBeenCalledWith(403);
     expect(prisma.project.update).not.toHaveBeenCalled();
