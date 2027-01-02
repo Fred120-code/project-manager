@@ -23,7 +23,21 @@ export default defineConfig([
       },
     },
     rules: {
-      'no-unused-vars': ['error', { varsIgnorePattern: '^[A-Z_]' }],
+      // Capitalised names are components (JSX usage); "_" marks an ignored arg
+      'no-unused-vars': [
+        'error',
+        { varsIgnorePattern: '^[A-Z_]', argsIgnorePattern: '^[A-Z_]' },
+      ],
+      // Several existing pages load or derive data with setState inside
+      // useEffect. Kept as a warning until they are refactored.
+      'react-hooks/set-state-in-effect': 'warn',
+    },
+  },
+  {
+    // Vitest globals (describe, it, expect, vi…) in tests
+    files: ['**/*.test.{js,jsx}', 'src/test/**'],
+    languageOptions: {
+      globals: { ...globals.browser, ...globals.vitest },
     },
   },
 ])

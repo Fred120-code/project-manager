@@ -75,6 +75,18 @@ const workspaceSlice = createSlice({
       );
     },
 
+    // payload: the deleted project's id (its tasks go with it)
+    deleteProject: (state, action) => {
+      const keep = (projects) => projects.filter((p) => p.id !== action.payload);
+      if (state.currentWorkspace) {
+        state.currentWorkspace.projects = keep(state.currentWorkspace.projects);
+      }
+      state.workspaces = state.workspaces.map((w) => ({
+        ...w,
+        projects: keep(w.projects || []),
+      }));
+    },
+
     addTask: (state, action) => {
       state.currentWorkspace.projects = state.currentWorkspace.projects.map(
         (p) => {
@@ -194,6 +206,7 @@ export const {
   updateWorkspace,
   deleteWorkspace,
   addProject,
+  deleteProject,
   addTask,
   updateTask,
   deleteTask,
