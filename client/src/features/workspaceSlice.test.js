@@ -1,6 +1,7 @@
 import reducer, {
   addProject,
   addTask,
+  deleteProject,
   deleteTask,
   fetchWorkspaces,
   setCurrentWorkspace,
@@ -64,6 +65,13 @@ describe("workspaceSlice", () => {
     const state = reducer(makeState(), addProject(project));
     expect(state.currentWorkspace.projects.map((p) => p.id)).toContain("p3");
     expect(state.workspaces[0].projects.map((p) => p.id)).toContain("p3");
+    expect(state.workspaces[1].projects).toHaveLength(0);
+  });
+
+  it("deleteProject removes the project and its tasks everywhere", () => {
+    const state = reducer(makeState(), deleteProject("p1"));
+    expect(state.currentWorkspace.projects.map((p) => p.id)).toEqual(["p2"]);
+    expect(state.workspaces[0].projects.map((p) => p.id)).toEqual(["p2"]);
     expect(state.workspaces[1].projects).toHaveLength(0);
   });
 
