@@ -182,6 +182,48 @@ export const updateProject = async (req, res) => {
   }
 };
 
+// Delete project: workspace admins and the project's team lead only.
+// Tasks, their comments and the project members are removed by the
+// database cascade (onDelete: Cascade in schema.prisma).
+export const deleteProject = async (req, res) => {
+  try {
+    const { userId } = await req.auth();
+    const { projectId } = req.params;
+
+    const project = await prisma.project.findUnique({
+      where: { id: projectId },
+      include: { workspace: { include: { members: true } } },
+    });
+
+    // Someone outside the workspace gets the same answer as for a missing
+    // project, so project ids cannot be probed
+    const isWorkspaceMember = project?.workspace.members.some(
+      (member) => member.userId === userId,
+    );
+    if (!project || !isWorkspaceMember) {
+      return res.status(404).json({ message: "Project not found" });
+    }
+
+    const isWorkspaceAdmin = project.workspace.members.some(
+      (member) => member.userId === userId && member.role === "ADMIN",
+    );
+    const isTeamLead = project.team_lead === userId;
+
+    if (!isWorkspaceAdmin && !isTeamLead) {
+      return res.status(403).json({
+        message: "You don't have permission to delete this project",
+      });
+    }
+
+    await prisma.project.delete({ where: { id: projectId } });
+
+    return res.json({ projectId, message: "Project deleted successfully" });
+  } catch (error) {
+    console.log(error);
+    return res.status(500).json({ message: error.code || error.message });
+  }
+};
+
 //Add member to project
 export const addMember = async (req, res) => {
   try {
