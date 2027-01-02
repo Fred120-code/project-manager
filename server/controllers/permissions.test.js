@@ -23,8 +23,10 @@ const makeReq = (userId, body, params = {}) => ({
 
 const makeRes = () => {
   const res = {};
+
   res.status = vi.fn(() => res);
   res.json = vi.fn(() => res);
+
   return res;
 };
 
@@ -40,10 +42,12 @@ describe("updateProject", () => {
     workspace: {
       id: "wsB",
       members: [
+
         { userId: "adminB", role: "ADMIN" },
         { userId: "lead", role: "MEMBER" },
         { userId: "member", role: "MEMBER" },
       ],
+
     },
   };
 
@@ -60,6 +64,7 @@ describe("updateProject", () => {
     expect(prisma.project.update).not.toHaveBeenCalled();
   });
 
+
   it("refuses a plain member of the project's workspace", async () => {
     prisma.project.findUnique.mockResolvedValue(project);
     const res = makeRes();
@@ -69,6 +74,7 @@ describe("updateProject", () => {
     expect(res.status).toHaveBeenCalledWith(403);
     expect(prisma.project.update).not.toHaveBeenCalled();
   });
+
 
   it.each(["adminB", "lead"])("lets %s update the project", async (userId) => {
     prisma.project.findUnique.mockResolvedValue(project);
@@ -83,6 +89,7 @@ describe("updateProject", () => {
     expect(res.status).not.toHaveBeenCalled();
   });
 
+  
   it("returns 404 when the project does not exist", async () => {
     prisma.project.findUnique.mockResolvedValue(null);
     const res = makeRes();
@@ -91,6 +98,7 @@ describe("updateProject", () => {
 
     expect(res.status).toHaveBeenCalledWith(404);
   });
+  
 
   it("returns 400 without a project id", async () => {
     const res = makeRes();
@@ -101,6 +109,7 @@ describe("updateProject", () => {
     expect(prisma.project.findUnique).not.toHaveBeenCalled();
   });
 });
+
 
 describe("workspace addMember", () => {
   const workspace = {
