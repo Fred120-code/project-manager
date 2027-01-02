@@ -1,12 +1,13 @@
 import { format } from "date-fns";
-import { Plus, Save } from "lucide-react";
+import { Plus, Save, Trash2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import AddProjectMember from "../components/AddProjectMember";
-import { useDispatch } from "react-redux";
-import { useAuth } from "@clerk/react";
+import { useDispatch, useSelector } from "react-redux";
+import { useAuth, useUser } from "@clerk/react";
 import toast from "react-hot-toast";
 import api from "../configs/api";
 import { fetchWorkspaces } from "../features/workspaceSlice";
+import DeleteProjectDialog from "./DeleteProjectDialog";
 
 const ProjectSettings = ({ project }) => {
   const dispatch = useDispatch();
@@ -23,6 +24,16 @@ const ProjectSettings = ({ project }) => {
   });
 
   const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [isDeleteOpen, setIsDeleteOpen] = useState(false);
+
+  // Same rule as the server: workspace admins and the project's team lead
+  const { user } = useUser();
+  const { currentWorkspace } = useSelector((state) => state.workspace);
+  const canDelete =
+    project.team_lead === user?.id ||
+    currentWorkspace?.members?.some(
+      (member) => member.userId === user?.id && member.role === "ADMIN",
+    );
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const handleSubmit = async (e) => {
@@ -236,6 +247,33 @@ const ProjectSettings = ({ project }) => {
             </div>
           )}
         </div>
+
+        {/* Danger zone */}
+        {canDelete && (
+          <div className="rounded-lg border border-red-300 dark:border-red-900/60 p-6 not-dark:bg-white dark:bg-red-950/10">
+            <h2 className="text-lg font-medium text-red-600 dark:text-red-400">
+              Danger Zone
+            </h2>
+            <div className="mt-3 flex flex-wrap items-center justify-between gap-4">
+              <p className="max-w-sm text-sm text-zinc-600 dark:text-zinc-400">
+                Delete this project with all its tasks and comments. This cannot be undone.
+              </p>
+              <button
+                type="button"
+                onClick={() => setIsDeleteOpen(true)}
+                className="flex items-center gap-2 rounded border border-red-300 dark:border-red-800 px-4 py-2 text-sm font-medium text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/40"
+              >
+                <Trash2 className="size-4" />
+                Delete project
+              </button>
+            </div>
+            <DeleteProjectDialog
+              project={project}
+              isOpen={isDeleteOpen}
+              onClose={() => setIsDeleteOpen(false)}
+            />
+          </div>
+        )}
       </div>
     </div>
   );
